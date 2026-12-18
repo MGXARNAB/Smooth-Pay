@@ -23,11 +23,13 @@
 <br />
 
 <h3>Preview</h3>
-
-![Smooth Pay Preview 1](./preview/preview.png)
-![Smooth Pay Preview 2](./preview/preview-2.png)
-![Smooth Pay Preview 3](./preview/preview-3.png)
-![Smooth Pay Preview 4](./preview/preview-4.png)
+<p align="center">
+  <img src="./preview/preview.png" width="180" alt="Smooth Pay Preview 1" />
+  <img src="./preview/preview-2.png" width="180" alt="Smooth Pay Preview 2" />
+  <img src="./preview/preview-3.png" width="180" alt="Smooth Pay Preview 3" />
+  <img src="./preview/preview-4.png" width="180" alt="Smooth Pay Preview 4" />
+  <img src="./preview/preview-5.png" width="180" alt="Smooth Pay Preview 5" />
+</p>
 
 <br />
 
