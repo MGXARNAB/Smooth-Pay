@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto" data-accent="indigo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Smooth Pay — Instant, 100% local payment QR code generator in Material 3 Expressive.">
+    <meta name="theme-color" content="#fbf8ff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Smooth Pay</title>
+
+    <!-- Expressive Typography: Google Sans (native on Android/Pixel) with Plus Jakarta Sans fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./style.css">
+
+    <!-- QRCode.js via Cloudflare CDN with SRI -->
+    <script
+        id="qr-cdn-script"
+        src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+        integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+        defer
+    ></script>
+    <script src="./script.js" defer></script>
+</head>
+<body>
+
+    <main class="app-container" id="app-main">
+        <!-- Material 3 Expressive Top App Bar -->
+        <header class="m3-top-app-bar">
+            <div class="brand-lockup">
+                <div class="brand-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.8"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.8"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.8"/>
+                        <rect x="5.4" y="5.4" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none"/>
+                        <rect x="16.4" y="5.4" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none"/>
+                        <rect x="5.4" y="16.4" width="2.2" height="2.2" rx="0.6" fill="currentColor" stroke="none"/>
+                        <rect x="13" y="13" width="3.5" height="3.5" rx="1" fill="currentColor" stroke="none"/>
+                        <rect x="18.5" y="13" width="3.5" height="3.5" rx="1" fill="currentColor" stroke="none"/>
+                        <rect x="13" y="18.5" width="3.5" height="3.5" rx="1" fill="currentColor" stroke="none"/>
+                        <rect x="18.5" y="18.5" width="3.5" height="3.5" rx="1" fill="currentColor" stroke="none"/>
+                    </svg>
+                </div>
+                <h1 class="title">Smooth Pay</h1>
+            </div>
+
+            <div class="top-bar-actions">
+                <button
+                    class="m3-icon-btn"
+                    id="theme-btn"
+                    type="button"
+                    aria-label="Theme and appearance settings"
+                    aria-haspopup="dialog"
+                    aria-controls="theme-overlay"
+                    title="Theme & Appearance"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="13.5" cy="6.5" r="0.75" fill="currentColor"/>
+                        <circle cx="17.5" cy="10.5" r="0.75" fill="currentColor"/>
+                        <circle cx="8.5" cy="7.5" r="0.75" fill="currentColor"/>
+                        <circle cx="6.5" cy="12.5" r="0.75" fill="currentColor"/>
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/>
+                    </svg>
+                </button>
+
+                <button
+                    class="m3-icon-btn info-btn-serif"
+                    id="info-btn"
+                    type="button"
+                    aria-label="About Smooth Pay and developer info"
+                    aria-haspopup="dialog"
+                    aria-controls="info-overlay"
+                    title="About & Info"
+                >i</button>
+            </div>
+        </header>
+
+        <!-- Payee Setup Form (Connected M3 Expressive Group) -->
+        <section id="setup-section" class="section-block" aria-labelledby="payee-section-label">
+            <p class="section-label" id="payee-section-label">Payee details</p>
+            <div class="m3-connected-group">
+                <div class="m3-text-field" id="pay-field-box">
+                    <label for="pay-id">
+                        <span>Payment ID (VPA)</span>
+                        <span class="field-badge">Required</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="pay-id"
+                        placeholder="username@bank"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        autocorrect="off"
+                        spellcheck="false"
+                        inputmode="email"
+                        maxlength="120"
+                        aria-describedby="pay-error"
+                    >
+                </div>
+                <div class="m3-text-field">
+                    <label for="payee-name">
+                        <span>Payee Name</span>
+                        <span class="field-optional">Optional</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="payee-name"
+                        placeholder="Your display name"
+                        autocomplete="off"
+                        spellcheck="false"
+                        maxlength="50"
+                    >
+                </div>
+            </div>
+            <p class="helper-error" id="pay-error" role="alert">Enter a valid Payment ID (e.g. name@bank).</p>
+        </section>
+
+        <!-- Saved Profile Card (M3 Expressive Tonal Container) -->
+        <section id="active-profile-section" class="section-block hidden" aria-labelledby="receiving-section-label">
+            <p class="section-label" id="receiving-section-label">Receiving to</p>
+            <div class="profile-card">
+                <div class="profile-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <div class="profile-info">
+                    <div id="display-pay-id"></div>
+                    <div id="display-payee-sub">Saved locally on device</div>
+                </div>
+                <button class="m3-tonal-pill-sm" type="button" id="edit-profile-btn">Change</button>
+            </div>
+        </section>
+
+        <!-- Hero Amount Section -->
+        <section class="section-block" aria-labelledby="amount-section-label">
+            <p class="section-label" id="amount-section-label">Amount</p>
+            <div class="amount-card" id="amount-card">
+                <div class="amount-row">
+                    <span class="rupee" aria-hidden="true">₹</span>
+                    <input
+                        type="text"
+                        id="amount"
+                        placeholder="0"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-label="Payment amount in rupees"
+                        aria-describedby="amount-hint amount-error"
+                    >
+                    <button
+                        type="button"
+                        class="amount-clear-btn hidden"
+                        id="amount-clear-btn"
+                        aria-label="Clear amount"
+                        title="Clear amount"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="amount-hint" id="amount-hint">₹1 to ₹5,00,000 · Up to 2 decimal places</p>
+
+                <div class="chip-row" role="group" aria-label="Quick add amount">
+                    <button type="button" class="m3-chip" data-add="50">+₹50</button>
+                    <button type="button" class="m3-chip" data-add="100">+₹100</button>
+                    <button type="button" class="m3-chip" data-add="200">+₹200</button>
+                    <button type="button" class="m3-chip" data-add="500">+₹500</button>
+                </div>
+
+                <div class="note-row">
+                    <label for="payment-note" class="sr-only">Payment note (optional)</label>
+                    <svg class="note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9"/>
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="payment-note"
+                        placeholder="Add a note (optional)"
+                        autocomplete="off"
+                        maxlength="50"
+                    >
+                </div>
+            </div>
+            <p class="helper-error" id="amount-error" role="alert">Enter an amount of ₹1 or more.</p>
+        </section>
+
+        <div class="flex-spacer"></div>
+
+        <!-- Mandatory Disclaimer Consent -->
+        <div class="consent-card" id="consent-row">
+            <input type="checkbox" id="disclaimer-accept" aria-labelledby="consent-label-text">
+            <div class="consent-text" id="consent-label-text">
+                <label for="disclaimer-accept">I’ve read and accept the</label>
+                <button type="button" class="inline-link" id="read-disclaimer-btn">disclaimers</button><label for="disclaimer-accept">. I’ll verify the payee and amount in my payment app before paying.</label>
+            </div>
+        </div>
+
+        <!-- Bottom Anchored Expressive CTA -->
+        <div class="bottom-action-block">
+            <button class="m3-btn-filled" type="button" id="generate-btn" disabled aria-disabled="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    <path d="M14 14h7v7h-7z"/>
+                </svg>
+                <span>Generate QR Code</span>
+            </button>
+            <p class="footer-text" id="footer-status">Accept the disclaimer to continue</p>
+        </div>
+    </main>
+
+    <!-- Fullscreen Expressive QR Sheet -->
+    <div id="qr-screen" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="qr-dialog-title">
+        <div class="qr-top-bar">
+            <button class="m3-tonal-btn" type="button" id="back-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Back</span>
+            </button>
+            <span class="qr-badge-tag" id="qr-dialog-title">Smooth Pay QR</span>
+        </div>
+
+        <div class="qr-content">
+            <div class="qr-amount-badge" id="qr-amount">₹0</div>
+            <div class="qr-payee-pill" id="qr-payee"></div>
+            <div class="qr-note-pill hidden" id="qr-note"></div>
+
+            <div class="qr-frame">
+                <div class="qr-box" id="qrcode" aria-label="Scannable Smooth Pay QR code"></div>
+            </div>
+
+            <div class="qr-action-row">
+                <button class="m3-tonal-btn" type="button" id="copy-uri-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2.5"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span>Copy Link</span>
+                </button>
+                <button class="m3-tonal-btn m3-tonal-primary" type="button" id="save-qr-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Save PNG</span>
+                </button>
+            </div>
+
+            <div class="pay-with">Scan with any payment app</div>
+        </div>
+    </div>
+
+    <!-- Material 3 Expressive Modal Bottom Sheet: About Developer & Disclaimers -->
+    <div id="info-overlay" aria-hidden="true">
+        <div class="info-sheet" id="info-sheet-scroll" role="dialog" aria-modal="true" aria-labelledby="info-sheet-title">
+            <div class="drag-handle" aria-hidden="true"></div>
+            <div class="info-header info-header-centered">
+                <h2 class="info-title" id="info-sheet-title">About Developer</h2>
+                <button class="m3-icon-btn m3-icon-btn-sm" id="info-close" type="button" aria-label="Close about developer sheet">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Developer Hero Profile -->
+            <div class="dev-hero">
+                <div class="dev-avatar-ring">
+                    <img
+                        id="dev-avatar-img"
+                        class="dev-avatar-img"
+                        src="https://github.com/MGXARNAB.png?size=240"
+                        alt="Arnab (@MGXARNAB) GitHub avatar"
+                        width="92"
+                        height="92"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                    <span id="dev-avatar-fallback" class="dev-avatar-fallback hidden" aria-hidden="true">A</span>
+                </div>
+                <h3 class="dev-name">Arnab</h3>
+                <p class="dev-handle">@MGXARNAB</p>
+                <p class="dev-bio">Open-source developer building clean, lightweight tools for Android modding, custom ROMs, Linux, and the web.</p>
+            </div>
+
+            <!-- Developer Links (Material 3 Expressive Cards) -->
+            <div class="dev-links-stack">
+                <a class="dev-link-card" href="https://github.com/MGXARNAB" target="_blank" rel="noopener noreferrer">
+                    <span class="c-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                        </svg>
+                    </span>
+                    <span class="dev-link-text">
+                        <span class="dev-link-title">GitHub</span>
+                        <span class="dev-link-sub">github.com/MGXARNAB</span>
+                    </span>
+                    <span class="dev-link-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+                        </svg>
+                    </span>
+                </a>
+
+                <a class="dev-link-card" href="mailto:mgxarnab@gmail.com">
+                    <span class="c-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="14" rx="3"/>
+                            <path d="m4 7 8 6 8-6"/>
+                        </svg>
+                    </span>
+                    <span class="dev-link-text">
+                        <span class="dev-link-title">Email</span>
+                        <span class="dev-link-sub">mgxarnab@gmail.com</span>
+                    </span>
+                    <span class="dev-link-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+                        </svg>
+                    </span>
+                </a>
+            </div>
+
+            <div class="info-section-title" id="disclaimers-section">Disclaimers</div>
+            <div class="disclaimer-card">
+                <p class="disclaimer"><strong>Third-party CDN service:</strong> The QR generation engine (<code>qrcodejs</code>) and GitHub avatar are loaded via external CDNs (<code>cdnjs</code> &amp; <code>github</code>). An active internet connection is required on initial load.</p>
+                <p class="disclaimer"><strong>100% Local Privacy:</strong> Your Payment ID and Payee Name are stored strictly locally in your browser's <code>localStorage</code> and are never transmitted to any server.</p>
+                <p class="disclaimer"><strong>Verify Before Paying:</strong> Always verify the payee name and amount inside your payment app before authorizing a payment. I am not responsible for any unauthorised payment.</p>
+            </div>
+
+            <div class="version-pill">Smooth Pay · Material 3 Expressive</div>
+        </div>
+    </div>
+
+    <!-- Material 3 Expressive Modal Bottom Sheet: Appearance / Theme -->
+    <div id="theme-overlay" aria-hidden="true">
+        <div class="info-sheet" role="dialog" aria-modal="true" aria-labelledby="theme-sheet-title">
+            <div class="drag-handle" aria-hidden="true"></div>
+            <div class="info-header">
+                <div>
+                    <h2 class="info-title" id="theme-sheet-title">Appearance</h2>
+                    <p class="info-credit">Theme mode &amp; expressive palette</p>
+                </div>
+                <button class="m3-icon-btn m3-icon-btn-sm" id="theme-close" type="button" aria-label="Close appearance sheet">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="info-section-title">Color Mode &amp; Accent</div>
+            <div class="appearance-card">
+                <div class="theme-segmented" role="group" aria-label="Color mode">
+                    <button type="button" class="seg-btn" data-theme-value="auto" aria-pressed="true">System</button>
+                    <button type="button" class="seg-btn" data-theme-value="light" aria-pressed="false">Light</button>
+                    <button type="button" class="seg-btn" data-theme-value="dark" aria-pressed="false">Dark</button>
+                </div>
+                <div class="accent-row" role="group" aria-label="Expressive accent color">
+                    <button type="button" class="accent-swatch" data-accent-value="indigo" aria-label="Indigo palette" aria-pressed="true"></button>
+                    <button type="button" class="accent-swatch" data-accent-value="emerald" aria-label="Emerald palette" aria-pressed="false"></button>
+                    <button type="button" class="accent-swatch" data-accent-value="rose" aria-label="Rose palette" aria-pressed="false"></button>
+                    <button type="button" class="accent-swatch" data-accent-value="amber" aria-label="Amber palette" aria-pressed="false"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Material 3 Expressive Error Dialog Screen -->
+    <div id="err-screen" role="alertdialog" aria-modal="true" aria-hidden="true" aria-labelledby="err-title" aria-describedby="err-msg">
+        <div class="err-card">
+            <div class="err-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3.5 2.5 20h19L12 3.5z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/>
+                </svg>
+            </div>
+            <h2 class="err-title" id="err-title">QR Engine Unavailable</h2>
+            <p class="err-msg" id="err-msg">The QR code library could not be loaded from Cloudflare CDN. Check your internet connection and retry.</p>
+            <div class="err-actions">
+                <button class="m3-btn-filled" id="err-retry-btn" type="button">Retry CDN Load</button>
+                <button class="m3-tonal-btn err-dismiss" id="err-dismiss-btn" type="button">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Material 3 Snackbar -->
+    <div id="snackbar" role="status" aria-live="polite" aria-atomic="true"></div>
+
+</body>
+</html>
